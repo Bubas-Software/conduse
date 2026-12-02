@@ -1,0 +1,54 @@
+export type ActionState = { error?: string; success?: string; warning?: string; href?: string; linkLabel?: string };
+export type Condominium = { id: string; name: string; slug: string; is_active: boolean };
+export type PlatformCondominium = {
+  condominium_id: string;
+  condominium_name: string;
+  slug: string;
+  is_active: boolean;
+  created_at: string;
+  active_members: number;
+  pending_members: number;
+  active_admins: number;
+  first_admin_email: string | null;
+  first_admin_status: string | null;
+};
+export type Profile = { id: string; full_name: string };
+export type Membership = {
+  id: string;
+  condominium_id: string;
+  user_id: string;
+  requested_unit: string | null;
+  role: "resident" | "admin";
+  status: "pending" | "active" | "rejected" | "suspended";
+  created_at: string;
+};
+export type TenantContext = {
+  supabase: Awaited<ReturnType<typeof import("./supabase/server").createClient>>;
+  user: { id: string; email?: string };
+  profile: Profile;
+  membership: Membership;
+  condominium: Condominium;
+};
+export type ContentKind = "contas" | "comunicados" | "atas" | "votacoes" | "documentos";
+export type FinancialEntry = { kind: "income" | "expense"; description: string; amount_cents: string | number };
+export type ContentRecord = {
+  id: string;
+  condominium_id: string;
+  title: string;
+  summary?: string | null;
+  description?: string | null;
+  body?: string | null;
+  result?: string | null;
+  period_start?: string | null;
+  period_end?: string | null;
+  meeting_date?: string | null;
+  vote_date?: string | null;
+  income_total?: number | string | null;
+  expense_total?: number | string | null;
+  entries?: FinancialEntry[] | null;
+  visibility?: "members" | "admin" | null;
+  is_pinned?: boolean | null;
+  created_at: string;
+  created_by: string;
+};
+export type FileAsset = { id: string; original_name: string; visibility: "members" | "admin"; byte_size: number };
