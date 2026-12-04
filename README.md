@@ -4,9 +4,9 @@ App web responsivo para gestão do Condomínio Graziela Veloso, preparado para a
 
 ## Funcionalidades da primeira versão
 
-- Cadastro de moradores com nome, apartamento, e-mail e senha; confirmação de e-mail e aprovação da administração.
+- Cadastro de moradores por link reutilizável do condomínio. O morador informa nome, e-mail, senha e unidade e aguarda aprovação da administração, sem etapa de verificação do endereço por e-mail.
 - Login por e-mail e senha, recuperação e redefinição de senha.
-- Reservas dos espaços comuns com calendário mensal, edição e cancelamento da própria reserva e bloqueio de horários sobrepostos no PostgreSQL.
+- Reservas dos espaços comuns por dia inteiro, com calendário mensal, edição e cancelamento da própria reserva. O PostgreSQL impede duas reservas ativas para o mesmo espaço e dia.
 - Publicação e consulta de demonstrativos, comunicados, atas, histórico de votações e documentos.
 - Documentos de moradores e documentos privados da administração, com arquivos em bucket privado e links temporários.
 - Administração de cadastros, papéis, unidades e espaços comuns.
@@ -36,14 +36,14 @@ Configure `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` e `
 
 As migrações deste repositório criam o modelo multi-condomínio, políticas RLS, bucket privado e o condomínio **Graziela Veloso** (`graziela-veloso`). Elas foram aplicadas ao projeto Supabase Conduse em `sa-east-1`.
 
-O e-mail `lucas.bueno@bubassoftware.com.br` é a única conta autorizada a administrar a plataforma. Não existe cadastro público de administrador da plataforma: essa conta é provisionada de forma controlada e usa a tela normal de login. O painel global `/plataforma` permite cadastrar o nome do condomínio, o identificador do link e o e-mail do primeiro administrador. Ao salvar, o Conduse envia um convite Auth por e-mail; a pessoa define o nome e a senha no primeiro acesso. O convite expira em 30 dias e pode ser reenviado ou cancelado.
+A única conta autorizada a administrar a plataforma é definida em uma lista de acesso privada no banco. Não existe cadastro público de administrador da plataforma: essa conta é provisionada de forma controlada e usa a tela normal de login. O painel global `/plataforma` permite cadastrar o nome do condomínio, o identificador do link e o e-mail do primeiro administrador. Ao salvar, o Conduse envia um convite Auth por e-mail; a pessoa define o nome e a senha no primeiro acesso. O convite expira em 30 dias e pode ser reenviado ou cancelado.
 
-Na área de administração de cada condomínio, o administrador cadastra as unidades e gera um link de convite para cada uma. O morador usa o link para criar sua conta ou associar uma conta existente. A unidade vem do convite; cada vínculo aguarda aprovação do administrador local. Uma conta pode participar de vários condomínios. Após entrar, quem tiver mais de um vínculo escolhe o condomínio em `/condominios`.
+O administrador local gera um link reutilizável para o condomínio, sem cadastrar as unidades antes. Com o link, o morador cria uma conta ou solicita o vínculo com uma conta existente e informa a unidade. O pedido fica pendente. Ao aprovar, a administração confere os dados e cria ou reutiliza a unidade. O cadastro não comprova que o morador controla o e-mail informado. Quem tiver vínculo ativo em mais de um condomínio escolhe o acesso em `/condominios`.
 
-Para a confirmação e o envio dos convites funcionarem no Supabase hospedado:
+Para validar o convite do primeiro administrador e a recuperação de senha no Supabase hospedado:
 
-1. Configure um provedor SMTP próprio em **Authentication → Emails → SMTP Settings**. O SMTP padrão do Supabase tem limites e restringe destinatários; ele não é adequado para convidar endereços externos em produção ([guia oficial](https://supabase.com/docs/guides/auth/auth-smtp)).
-2. Em **Authentication → URL Configuration**, defina a URL do app e permita o callback exato `http://127.0.0.1:3002/auth/callback` para este preview. Em produção, permita `https://SEU-DOMINIO/auth/callback` e configure `NEXT_PUBLIC_SITE_URL` com essa origem. O `supabase/config.toml` configura apenas o Supabase local e não altera a lista do projeto hospedado.
+1. Confirme que o provedor SMTP próprio está ativo em **Authentication → Emails → SMTP Settings**. O SMTP padrão do Supabase tem limites e restringe destinatários; ele não é adequado para convidar endereços externos em produção ([guia oficial](https://supabase.com/docs/guides/auth/auth-smtp)).
+2. Em **Authentication → URL Configuration**, defina a URL do app e permita o callback exato da origem usada no navegador: `http://127.0.0.1:3002/auth/callback` ou `http://localhost:3002/auth/callback` (autorize ambos se usar ambos). Em produção, permita `https://SEU-DOMINIO/auth/callback` e configure `NEXT_PUBLIC_SITE_URL` com essa origem. O `supabase/config.toml` configura apenas o Supabase local e não altera a lista do projeto hospedado.
 3. A função Edge `send-condominium-admin-invite` usa somente origens locais conhecidas por padrão. Para produção, configure o segredo `CONDUSE_APP_URL` no projeto Supabase com a origem HTTPS da aplicação; a função usa essa origem para validar CORS e montar o callback.
 4. Configure as variáveis Supabase no projeto Vercel e publique a aplicação. `vercel.json` direciona as funções para `gru1`.
 
