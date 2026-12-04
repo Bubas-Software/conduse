@@ -28,7 +28,7 @@ Não há API pública externa nem chave `service_role` no app. A Data API recebe
 | `src/lib/platform.ts` | Proteger o painel global com uma verificação de papel separada dos vínculos condominiais. |
 | Server Actions | Validar formulário, conferir papel no condomínio, gravar e invalidar rotas afetadas. |
 | Supabase Auth | Senha, confirmação de e-mail, sessão e recuperação de senha. |
-| PostgreSQL | Dados transacionais, autorização RLS, índices e exclusão de intervalos de reserva sobrepostos. |
+| PostgreSQL | Dados transacionais, autorização RLS, índices e unicidade das reservas ativas por espaço e dia. |
 | Supabase Storage | Anexos privados com controle de acesso por pasta, associação e visibilidade. |
 | Vercel | App, renderização e funções na região `gru1`; conteúdo estático via CDN. |
 
@@ -38,7 +38,7 @@ Não há API pública externa nem chave `service_role` no app. A Data API recebe
 
 As funções auxiliares `private.is_condominium_member()` e `private.is_condominium_admin()` centralizam verificações RLS. As funções públicas de aprovação e troca de papel usam `SECURITY DEFINER`, têm `search_path` vazio, conferem `auth.uid()` e papel administrativo dentro do corpo e são executáveis somente por `authenticated`. A administração não pode remover o último administrador ativo.
 
-O papel global vive fora de `memberships`: `private.platform_admin_allowlist` guarda o e-mail autorizado e `public.platform_admins` associa esse e-mail à conta Auth após o cadastro. A confirmação do e-mail é obrigatória para a verificação global. No momento, a lista autoriza `lucas.bueno@bubassoftware.com.br`; senhas e chaves privilegiadas não são gravadas no código.
+O papel global vive fora de `memberships`: `private.platform_admin_allowlist` guarda o e-mail autorizado e `public.platform_admins` associa esse e-mail à conta Auth após o cadastro. A confirmação do e-mail é obrigatória para a verificação global. Senhas e chaves privilegiadas não são gravadas no código.
 
 O painel `/plataforma` usa RPCs protegidas para listar métricas agregadas, cadastrar e suspender condomínios e indicar seu primeiro administrador. O convite fica em tabela sem acesso direto pela Data API, expira em 30 dias e é enviado por e-mail por uma função Edge que exige JWT e confirma o papel global. O primeiro administrador abre o link enviado, define nome e senha e recebe uma membership administrativa sem unidade. A conta da plataforma recebe apenas métricas e estado de onboarding, sem acesso aos documentos e operações privadas dos moradores.
 
@@ -54,7 +54,6 @@ erDiagram
     PROFILES ||--o{ MEMBERSHIPS : identity
     MEMBERSHIPS ||--o{ UNIT_MEMBERSHIPS : occupies
     UNITS ||--o{ UNIT_MEMBERSHIPS : links
-    UNITS ||--o{ UNIT_INVITATIONS : invites
     CONDOMINIUMS ||--o{ RESERVABLE_SPACES : offers
     RESERVABLE_SPACES ||--o{ RESERVATIONS : booked
     CONDOMINIUMS ||--o{ FINANCIAL_REPORTS : publishes
@@ -69,23 +68,23 @@ Principais tabelas:
 
 - Administração global: `platform_admins`, lista privada de e-mails autorizados e `condominium_admin_invites`.
 - Identidade e autorização local: `condominiums`, `profiles`, `memberships`, `units`, `unit_memberships`.
-- Convites de moradores: `private.unit_invitations`, com token aleatório, unidade, validade e revogação; a tabela não concede acesso direto pela Data API.
+- Convites de moradores: a tabela privada de nome legado `private.unit_invitations` guarda o token do condomínio, a validade e o estado de revogação. O link atual não é associado a uma unidade e a tabela não concede acesso direto pela Data API.
 - Agenda: `reservable_spaces`, `reservations`.
 - Conteúdo: `financial_reports`, `announcements`, `meeting_minutes`, `vote_history`, `documents`.
 - Arquivos: `file_assets` registra associação, autor, tipo, tamanho e visibilidade; o objeto real reside no bucket `condominium-files`.
 
-As publicações mantêm autor e timestamps. Índices atendem filtros por condomínio, status, período, autor e chaves estrangeiras. A restrição GiST `reservations_no_overlap` exclui intervalos ativos que se cruzam no mesmo espaço.
+As publicações mantêm autor e timestamps. Índices atendem filtros por condomínio, status, período, autor e chaves estrangeiras. O índice único parcial `reservations_active_space_day_uq` impede mais de uma reserva ativa para o mesmo espaço e data, inclusive sob concorrência.
 
 ## Fluxos de acesso
 
 1. **Administração da plataforma:** não há formulário público de cadastro global. A conta allowlisted é provisionada pelo responsável e entra pela tela normal de login; as rotas de onboarding global redirecionam ao login.
 2. **Onboarding do condomínio:** a administração global informa nome, identificador do link e e-mail do primeiro administrador. Uma RPC cria o condomínio e o convite pendente sem exigir unidade; a função Edge valida JWT e papel global e envia o convite pelo Supabase Auth.
 3. **Primeiro administrador local:** o destinatário abre o link enviado ao e-mail, confirma o endereço, informa nome e senha e recebe uma membership ativa de administrador sem unidade.
-4. **Convite de moradores:** o administrador local cadastra as unidades e cria um link de uso por unidade. O token aleatório tem validade de 90 dias; gerar outro revoga o anterior.
-5. **Cadastro e aprovação:** um morador novo preenche nome, e-mail e senha; o token associa o pedido à unidade, a confirmação de e-mail ativa a conta e um administrador aprova o vínculo. Uma conta existente pode usar o mesmo link para solicitar outro vínculo. A função de pedido não aceita papel administrativo.
+4. **Convite de moradores:** o administrador local gera um link reutilizável para o condomínio, sem cadastrar unidades antes. A substituição do link revoga o anterior.
+5. **Cadastro e aprovação:** o morador novo informa nome, e-mail, senha e unidade. O servidor aceita o cadastro com o convite válido sem comprovar a posse do e-mail informado, mas o vínculo fica pendente. Quem já tem conta pode solicitar outro vínculo pelo mesmo link. Ao aprovar, o administrador confere os dados e cria ou reutiliza a unidade. O cadastro do morador não concede papel administrativo.
 6. **Login e escolha:** Auth valida somente e-mail e senha. Administradores da plataforma vão para `/plataforma`; usuários com mais de um vínculo condominial escolhem em `/condominios`; um vínculo único abre seu condomínio.
 7. **Recuperação:** Auth envia um link ao callback do app; o callback troca o código por sessão e direciona à criação de senha. A origem do callback precisa estar permitida nas configurações Auth hospedadas.
-8. **Reserva e anexo:** as Server Actions conferem período, associação ao espaço, papel e proprietário. Uma colisão concorrente resulta em conflito no banco; anexos passam por RLS e downloads usam URL curta.
+8. **Reserva e anexo:** o morador escolhe dia, espaço e motivo. A reserva ocupa o dia inteiro e o banco rejeita uma segunda reserva ativa para o mesmo espaço e data. Os horários e a capacidade são configurações do espaço, não campos da reserva. Anexos passam por RLS e downloads usam URL curta.
 
 ## Desempenho, disponibilidade e operação
 
@@ -93,7 +92,7 @@ As publicações mantêm autor e timestamps. Índices atendem filtros por condom
 - Evitar hidratação para leitura estática; componentes client ficam restritos a formulários, menu móvel e upload de arquivos.
 - Calendário consulta o mês informado; listas limitam resultados e ordenam por índices. Requisições autenticadas não usam cache público.
 - O componente Vercel Speed Insights no layout raiz coleta Web Vitals das rotas após o deploy na Vercel; acompanhar LCP, INP e CLS junto aos logs de função. Fazer revisão dos advisors Supabase após carga real e após novas migrações.
-- Configurar SMTP real, URL de callback Auth e o segredo Edge `CONDUSE_APP_URL` no ambiente hospedado antes de enviar convites a terceiros; revisar variáveis de ambiente, backups, limites do plano, RLS e objetos privados.
+- Validar a entrega pelo SMTP próprio, as URLs de callback do Auth e a origem configurada no segredo Edge `CONDUSE_APP_URL` no ambiente hospedado antes de ampliar o piloto; revisar variáveis de ambiente, backups, limites do plano, RLS e objetos privados.
 
 ## Decisões e limites
 

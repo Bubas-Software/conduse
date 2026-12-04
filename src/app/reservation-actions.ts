@@ -2,16 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { isReservableDay, isValidReservationDate } from "@/lib/reservation-date";
 import { requireTenant } from "@/lib/tenant";
 import type { ActionState } from "@/lib/types";
 
 const reservationSchema = z.object({
   title: z.string().trim().min(2, "Informe o motivo da reserva.").max(120),
   spaceId: z.string().uuid("Escolha um espaço comum."),
-  reservedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((value) => {
-    const date = new Date(`${value}T12:00:00-03:00`);
-    return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
-  }, "Informe um dia válido."),
+  reservedOn: z.string().refine(isValidReservationDate, "Informe um dia válido."),
 });
 
 function values(formData: FormData) {
@@ -30,8 +28,7 @@ export async function createReservationAction(slug: string, _previous: ActionSta
   const context = await requireTenant(slug);
   const parsed = values(formData);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Confira os dados da reserva." };
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-  if (parsed.data.reservedOn < today) return { error: "Escolha hoje ou um dia futuro para a reserva." };
+  if (!isReservableDay(parsed.data.reservedOn, new Date())) return { error: "Escolha hoje ou um dia futuro para a reserva." };
   const { data: space } = await context.supabase.from("reservable_spaces").select("id")
     .eq("id", parsed.data.spaceId).eq("condominium_id", context.condominium.id).eq("is_active", true).maybeSingle();
   if (!space) return { error: "Esse espaço não está disponível para reservas." };
@@ -49,8 +46,7 @@ export async function updateReservationAction(slug: string, reservationId: strin
   const context = await requireTenant(slug);
   const parsed = values(formData);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Confira os dados da reserva." };
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-  if (parsed.data.reservedOn < today) return { error: "Escolha hoje ou um dia futuro para a reserva." };
+  if (!isReservableDay(parsed.data.reservedOn, new Date())) return { error: "Escolha hoje ou um dia futuro para a reserva." };
   const { data: space } = await context.supabase.from("reservable_spaces").select("id")
     .eq("id", parsed.data.spaceId).eq("condominium_id", context.condominium.id).eq("is_active", true).maybeSingle();
   if (!space) return { error: "Esse espaço não está disponível para reservas." };
@@ -72,7 +68,7 @@ export async function cancelReservationAction(slug: string, reservationId: strin
   if (error) return { error: "Não foi possível cancelar. Atualize a página e tente novamente." };
   revalidatePath(`/c/${slug}/reservas`);
   revalidatePath(`/c/${slug}`);
-  return { success: "Reserva cancelada; o horário está livre para outra pessoa." };
+  return { success: "Reserva cancelada; o espaço está livre nesse dia." };
 }
 
 export async function createSpaceAction(slug: string, _previous: ActionState, formData: FormData): Promise<ActionState> {
