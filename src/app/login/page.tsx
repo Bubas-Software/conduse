@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 const errors: Record<string, string> = {
   confirmacao: "Não foi possível confirmar o e-mail. Use o mesmo navegador onde iniciou o cadastro. Se o link expirou, abra novamente o convite e solicite o cadastro. Se já confirmou seu e-mail, entre na sua conta.",
   plataforma: "Esta conta não tem permissão de administração da plataforma.",
+  condominio: "Este acesso não está disponível. Abra o convite enviado pela administração do condomínio.",
   acesso: "Esta conta ainda não tem um condomínio vinculado. Abra o convite enviado pela administração.",
   link: "Este link expirou ou já foi usado. Solicite um novo convite.",
 };
@@ -27,7 +28,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
 
   return (
     <AuthFrame>
-      <div className="auth-heading"><p className="eyebrow">Bem-vindo de volta</p><h2>Entre na sua conta</h2><p>Use o mesmo e-mail e senha para acessar seus condomínios.</p></div>
+      <div className="auth-heading"><p className="eyebrow">Bem-vindo de volta</p><h1>Entre na sua conta</h1><p>Use o mesmo e-mail e senha para acessar seus condomínios.</p></div>
       {params.senha === "atualizada" && <p className="form-status" data-kind="success" role="status">Senha atualizada. Entre com a nova senha.</p>}
       {errorMessage && <p className="form-status" data-kind="error" role="alert">{errorMessage}</p>}
       <LoginForm />

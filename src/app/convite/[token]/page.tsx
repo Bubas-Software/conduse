@@ -15,7 +15,7 @@ export default async function UnitInvitationPage({ params }: PageProps<"/convite
   if (!invitation?.condominium_name) {
     return (
       <AuthFrame>
-        <div className="auth-heading"><p className="eyebrow">Convite do condomínio</p><h2>Este link não está mais válido</h2><p>Peça à administração do condomínio um novo link de convite.</p></div>
+        <div className="auth-heading"><p className="eyebrow">Convite do condomínio</p><h1>Este link não está mais válido</h1><p>Peça à administração do condomínio um novo link de convite.</p></div>
         <div className="auth-links"><Link href="/login">Voltar ao login</Link></div>
       </AuthFrame>
     );
@@ -25,7 +25,7 @@ export default async function UnitInvitationPage({ params }: PageProps<"/convite
   const unitLabel = typeof invitation.unit_label === "string" ? invitation.unit_label : null;
   return (
     <AuthFrame quote={unitLabel ? "Seu acesso ficará vinculado à unidade indicada no convite." : "Informe sua unidade para solicitar acesso ao condomínio."}>
-      <div className="auth-heading"><p className="eyebrow">Convite do condomínio</p><h2>Acesse {invitation.condominium_name}</h2><p>{unitLabel ? `Este convite corresponde à unidade ${unitLabel}.` : "Preencha seus dados e informe a unidade onde você mora."}</p></div>
+      <div className="auth-heading"><p className="eyebrow">Convite do condomínio</p><h1>Acesse {invitation.condominium_name}</h1><p>{unitLabel ? `Este convite corresponde à unidade ${unitLabel}.` : "Preencha seus dados e informe a unidade onde você mora."}</p></div>
       {user
         ? <JoinUnitInviteForm token={token} condominiumName={invitation.condominium_name} unitLabel={unitLabel} email={user.email ?? "sua conta"} fullName={String(user.user_metadata?.full_name ?? "")} />
         : <UnitInviteSignupForm token={token} condominiumName={invitation.condominium_name} unitLabel={unitLabel} />}

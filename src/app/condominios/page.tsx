@@ -28,7 +28,7 @@ export default async function CondominiumPickerPage() {
   return (
     <AuthFrame quote="Uma conta pode reunir todos os seus condomínios.">
       <div className="condo-picker">
-        <div className="auth-heading"><p className="eyebrow">Seus acessos</p><h2>Escolha um condomínio</h2><p>Esta conta está vinculada a {accessOptions.length} condomínio{accessOptions.length === 1 ? "" : "s"}.</p></div>
+        <div className="auth-heading"><p className="eyebrow">Seus acessos</p><h1>Escolha um condomínio</h1><p>Esta conta está vinculada a {accessOptions.length} condomínio{accessOptions.length === 1 ? "" : "s"}.</p></div>
         {accessOptions.length > 0 ? <div className="condo-picker-list">
           {accessOptions.map((option) => {
             const pending = option.status === "pending";

@@ -11,7 +11,7 @@ export function AuthFrame({ children, quote = "Um lugar melhor começa com uma b
         </Link>
         <div className="auth-aside-content">
           <div className="auth-kicker"><Leaf size={15} aria-hidden="true" /> Seu condomínio, em harmonia</div>
-          <h1>Viver bem é cuidar do que é de todos.</h1>
+          <p className="auth-aside-headline">Viver bem é cuidar do que é de todos.</p>
           <p className="auth-aside-copy">Reservas, comunicados e documentos do seu condomínio em um só lugar, com acesso simples e seguro.</p>
         </div>
         <p className="auth-quote"><Building2 size={13} aria-hidden="true" /> {quote}</p>

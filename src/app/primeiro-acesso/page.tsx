@@ -15,7 +15,7 @@ export default async function FirstAdminAccessPage() {
 
   return (
     <AuthFrame quote="Você foi convidado para administrar um condomínio no Conduse.">
-      <div className="auth-heading"><p className="eyebrow">Convite de administrador</p><h2>Finalize seu acesso</h2><p>Informe seu nome e defina uma senha para entrar nos condomínios que você administra.</p></div>
+      <div className="auth-heading"><p className="eyebrow">Convite de administrador</p><h1>Finalize seu acesso</h1><p>Informe seu nome e defina uma senha para entrar nos condomínios que você administra.</p></div>
       <AdminInvitationPasswordForm />
     </AuthFrame>
   );
