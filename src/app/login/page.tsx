@@ -4,6 +4,7 @@ import { LoginForm } from "@/components/auth-forms";
 import { createClient } from "@/lib/supabase/server";
 
 const errors: Record<string, string> = {
+  confirmacao: "Não foi possível confirmar o e-mail. Use o mesmo navegador onde iniciou o cadastro. Se o link expirou, abra novamente o convite e solicite o cadastro. Se já confirmou seu e-mail, entre na sua conta.",
   plataforma: "Esta conta não tem permissão de administração da plataforma.",
   acesso: "Esta conta ainda não tem um condomínio vinculado. Abra o convite enviado pela administração.",
   link: "Este link expirou ou já foi usado. Solicite um novo convite.",
