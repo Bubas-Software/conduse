@@ -1,3 +1,4 @@
+import { reservationsOnlyPilot } from "@/lib/pilot-scope";
 import Link from "next/link";
 import { ArrowUpRight, CalendarDays, ShieldCheck, UsersRound } from "lucide-react";
 import { requireTenant } from "@/lib/tenant";
@@ -24,7 +25,7 @@ export default async function AdminPage({ params }: PageProps<"/c/[slug]/admin">
       <div className="quick-grid">
         <Link className="quick-link" href={`/c/${slug}/admin/membros`}><UsersRound size={19} /><span>Revisar cadastros e papéis</span><ArrowUpRight size={14} /></Link>
         <Link className="quick-link" href={`/c/${slug}/reservas`}><CalendarDays size={19} /><span>Configurar espaços comuns</span><ArrowUpRight size={14} /></Link>
-        <Link className="quick-link" href={`/c/${slug}/comunicados`}><ShieldCheck size={19} /><span>Publicar informações</span><ArrowUpRight size={14} /></Link>
+        {!reservationsOnlyPilot() && <Link className="quick-link" href={`/c/${slug}/comunicados`}><ShieldCheck size={19} /><span>Publicar informações</span><ArrowUpRight size={14} /></Link>}
       </div>
     </>
   );

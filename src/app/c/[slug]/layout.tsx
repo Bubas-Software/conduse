@@ -1,3 +1,4 @@
+import { reservationsOnlyPilot } from "@/lib/pilot-scope";
 import Link from "next/link";
 import { LogOut } from "lucide-react";
 import { AppBrand, AppNavigation, CondoGlyph } from "@/components/app-navigation";
@@ -20,7 +21,7 @@ export default async function CondominiumLayout({ children, params }: LayoutProp
           <span className="brand-name">conduse<span className="brand-note">gestão condominial</span></span>
         </Link>
         <p className="nav-label">Menu</p>
-        <AppNavigation slug={slug} isAdmin={isAdmin} />
+        <AppNavigation slug={slug} isAdmin={isAdmin} reservationsOnly={reservationsOnlyPilot()} />
         <div className="sidebar-bottom">
           <div className="condo-chip"><CondoGlyph /><div className="condo-copy"><strong>{condominium.name}</strong><span>Seu condomínio</span></div><Link className="condo-switch-link" href="/condominios">Trocar</Link></div>
           <div className="user-row">
@@ -35,7 +36,7 @@ export default async function CondominiumLayout({ children, params }: LayoutProp
           <AppBrand />
           <div className="mobile-header-tools">
             <span className="mobile-role">{roleLabel}</span>
-            <AppNavigation slug={slug} isAdmin={isAdmin} />
+            <AppNavigation slug={slug} isAdmin={isAdmin} reservationsOnly={reservationsOnlyPilot()} />
             <form action={logoutAction}><button className="icon-button" type="submit" aria-label="Sair da conta"><LogOut size={16} /></button></form>
           </div>
         </header>

@@ -1,5 +1,7 @@
 "use server";
 
+import { reservationsOnlyPilot } from "@/lib/pilot-scope";
+
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { CONTENT_MODULES } from "@/lib/content";
@@ -96,6 +98,7 @@ function contentValues(kind: ContentKind, formData: FormData) {
 }
 
 export async function saveContentAction(slug: string, kind: ContentKind, _previous: ActionState, formData: FormData): Promise<ActionState> {
+  if (reservationsOnlyPilot()) return { error: "Publicações não estão disponíveis neste piloto." };
   const context = await requireTenant(slug);
   if (context.membership.role !== "admin") return { error: "Apenas a administração pode publicar conteúdo." };
   const config = CONTENT_MODULES[kind];
@@ -169,11 +172,6 @@ export async function saveContentAction(slug: string, kind: ContentKind, _previo
       await cleanupAttachments();
       return { error: "Não foi possível salvar a publicação. Confira os dados e tente novamente." };
     }
-  }
-
-  if (kind === "documentos") {
-    await context.supabase.from("file_assets").update({ visibility: documentVisibility })
-      .eq("condominium_id", context.condominium.id).eq("parent_type", config.parentType).eq("parent_id", id);
   }
 
   revalidatePath(`/c/${slug}/${kind}`);

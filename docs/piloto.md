@@ -29,3 +29,9 @@ Um condomínio, um administrador, poucos moradores voluntários e um espaço com
 ## Responsáveis
 
 Liderança mantém escopo e aceite; desenvolvimento corrige falhas; QA executa as jornadas e anota evidência; segurança revisa isolamento e exposição; infraestrutura confirma domínio, e-mail, operação e rollback. Alfred cruza as evidências e registra a decisão de liberação. Lucas não precisa executar os testes; só precisa aprovar o ambiente e indicar o primeiro cliente e o contato autorizado quando houver condições de convidá-lo.
+
+### Como fechar tecnicamente o escopo de reservas
+
+Em um Supabase **dedicado e vazio**, confirme o projeto, aplique as migrations e rode explicitamente `supabase/pilot/reservations-only.sql`. O script não é uma migration global: cria políticas restritivas no banco sem apagar registros e exige que o bucket esteja privado. Use `CONDUSE_PILOT_SCOPE=reservations` exclusivamente no app daquele piloto. Isso retira os módulos da navegação e bloqueia rotas, publicações e emissão de links de arquivo. As políticas do banco cobrem também o acesso direto à API e ao bucket. Confira que nenhum desses módulos está exposto por Realtime e que não há links assinados anteriores nem dados reais no ambiente dedicado. Nenhuma destas medidas foi aplicada ao ambiente hospedado durante esta rodada.
+
+Para reabrir módulos depois de homologá-los, confirme o escopo aprovado, remova as políticas de nome `conduse_pilot_disable_content` nas seis tabelas listadas no script e `conduse_pilot_disable_files` no Storage, e só então remova a variável do app e repita o smoke de privilégios. Para o rollback da versão durante o piloto, mantenha as políticas restritivas.

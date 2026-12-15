@@ -72,3 +72,8 @@ Não foi usado e-mail pessoal nem enviado e-mail externo. O banco hospedado não
 - **Agenda:** o banco só disponibiliza dados completos ao autor e à administração. Outros moradores ativos recebem apenas data e espaço ocupado. Validação no banco e no navegador confirmou que motivo e ações da reserva alheia não aparecem; a consulta não retorna ocupação para quem não pertence ao condomínio.
 - **Regressão:** 14 testes automatizados, lint, tipos e build passaram. A [matriz do primeiro piloto](piloto.md) distingue resultados de teste isolado e critérios hospedados ainda não verificados.
 - **QA em tela pequena e desktop:** 375 px e 1280 px com marca e título principal visíveis; convite inválido dá orientação, visitante não recebe falso aviso de solicitação enviada, e a tela de acesso usa a situação real da conta.
+
+### Controles de escopo e anexos — 15/12/2026
+
+- **Privacidade de documentos:** arquivo de documento herda a regra do registro de origem, mesmo quando o metadado do anexo está desatualizado. O PostgreSQL confirmou compartilhamento → somente administração → compartilhamento e bloqueio para anexo órfão. Links assinados já emitidos podem durar até a expiração; o download pelo Storage real permanece pendente.
+- **Modo só reservas:** testado no app e PostgreSQL descartáveis. A conta entrou normalmente e abriu o calendário. Os cinco módulos e a rota de arquivo retornaram 404, e as políticas impediram leitura dos documentos e arquivos. A configuração está desligada por padrão, e o script de banco requer aplicação explícita em ambiente dedicado.

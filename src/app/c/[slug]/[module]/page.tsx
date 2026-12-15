@@ -1,3 +1,4 @@
+import { reservationsOnlyPilot } from "@/lib/pilot-scope";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FileText, LockKeyhole, Paperclip, Plus } from "lucide-react";
@@ -28,7 +29,7 @@ const pageSize = 25;
 export default async function ContentModulePage({ params, searchParams }: PageProps<"/c/[slug]/[module]">) {
   const { slug, module } = await params;
   const query = await searchParams;
-  if (!isContentKind(module)) notFound();
+  if (reservationsOnlyPilot() || !isContentKind(module)) notFound();
   const kind = module;
   const config = CONTENT_MODULES[kind];
   const { supabase, condominium, membership } = await requireTenant(slug);

@@ -17,10 +17,10 @@ const items = [
   { suffix: "/documentos", label: "Documentos", icon: FolderClosed },
 ];
 
-export function AppNavigation({ slug, isAdmin }: { slug: string; isAdmin: boolean }) {
+export function AppNavigation({ slug, isAdmin, reservationsOnly }: { slug: string; isAdmin: boolean; reservationsOnly: boolean }) {
   const pathname = usePathname();
   const base = `/c/${slug}`;
-  const links = items.map((item) => ({ ...item, href: `${base}${item.suffix}`, active: pathname === `${base}${item.suffix}` }));
+  const links = (reservationsOnly ? items.slice(0, 2) : items).map((item) => ({ ...item, href: `${base}${item.suffix}`, active: pathname === `${base}${item.suffix}` }));
   if (isAdmin) links.push({ suffix: "/admin", label: "Administração", icon: Settings2, href: `${base}/admin`, active: pathname.startsWith(`${base}/admin`) });
 
   return (
