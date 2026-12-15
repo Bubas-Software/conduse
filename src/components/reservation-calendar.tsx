@@ -24,7 +24,7 @@ type CalendarEvent = {
   reserved_on: string;
   reservable_space_id: string;
   space_name: string;
-  owner_name: string;
+  owner_name: string | null;
   unit_label: string | null;
   can_manage: boolean;
 };
@@ -124,7 +124,7 @@ export function ReservationCalendar({
               {selectedEvents.map((event) => (
                 <article className="dialog-reservation" key={event.id}>
                   <span className="list-icon"><CalendarDays size={16} /></span>
-                  <div className="list-item-main"><h3>{event.title}</h3><p className="muted small">{event.space_name} · Dia inteiro</p><p className="muted small">{event.owner_name}{event.unit_label ? ` · ${event.unit_label}` : ""}</p></div>
+                  <div className="list-item-main"><h3>{event.title}</h3><p className="muted small">{event.space_name} · Dia inteiro</p>{event.owner_name && <p className="muted small">{event.owner_name}{event.unit_label ? ` · ${event.unit_label}` : ""}</p>}</div>
                   {event.can_manage && <details className="edit-details dialog-edit"><summary>Editar ou cancelar</summary><div className="dialog-edit-forms"><ReservationForm action={updateAction.bind(null, event.id)} spaces={spaces} current={{ id: event.id, title: event.title, reservable_space_id: event.reservable_space_id, reserved_on: event.reserved_on }} reservedOn={event.reserved_on} compact /><CancelReservationForm action={cancelAction.bind(null, event.id)} /></div></details>}
                 </article>
               ))}

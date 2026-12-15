@@ -64,3 +64,10 @@ Não foi usado e-mail pessoal nem enviado e-mail externo. O banco hospedado não
 - **Documentos:** teste do PostgreSQL confirmou que o morador viu apenas o arquivo compartilhado com seu condomínio. Visitante e moradores sem permissão não leram os demais. O download real via Storage e a expiração da URL assinada não foram testados.
 - **Ambiente hospedado, só leitura:** o bucket `condominium-files` está privado, com limite de 15 MiB. A Edge Function legada `resident-signup` ainda está ativa e a migração de confirmação ainda não está aplicada no projeto reativado. O código, o banco e a Edge Function precisam ser atualizados em conjunto antes de receber pessoas reais. Nenhuma alteração hospedada foi feita.
 - **Regressão:** 11 testes, lint, tipos e build passaram novamente após a correção do callback.
+
+### Rodada da equipe para o primeiro piloto — 15/12/2026
+
+- **Admin global inicial:** restaurado o provisionamento por convite administrativo do Supabase Auth para um endereço na lista privada. O formulário público continua fechado. A integração verificou que o papel global não está disponível antes da confirmação e que o administrador entrou pela UI depois de aceitar e definir a senha.
+- **Diretório:** removida a leitura anônima de condomínios; a conta autenticada só lista condomínios em que tem vínculo. Quem chega sem vínculo recebe instruções genéricas; convite válido continua sendo a referência do condomínio.
+- **Agenda:** o banco só disponibiliza dados completos ao autor e à administração. Outros moradores ativos recebem apenas data e espaço ocupado. Validação no banco e no navegador confirmou que motivo e ações da reserva alheia não aparecem; a consulta não retorna ocupação para quem não pertence ao condomínio.
+- **Regressão:** 14 testes automatizados, lint, tipos e build passaram. A [matriz do primeiro piloto](piloto.md) distingue resultados de teste isolado e critérios hospedados ainda não verificados.
