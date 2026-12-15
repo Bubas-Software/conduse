@@ -50,9 +50,9 @@ export function UnitInviteSignupForm({ token, condominiumName, unitLabel }: { to
       <div className="field"><label htmlFor="invite-password">Senha</label><input id="invite-password" name="password" type="password" autoComplete="new-password" minLength={8} maxLength={128} required placeholder="Ao menos 8 caracteres" /></div>
       <div className="field"><label htmlFor="invite-password-confirmation">Confirme a senha</label><input id="invite-password-confirmation" name="password_confirmation" type="password" autoComplete="new-password" minLength={8} maxLength={128} required placeholder="Digite a senha novamente" /></div>
       <Status state={state} />
-      <SubmitButton pendingText="Criando acesso…">Solicitar acesso</SubmitButton>
-      <p className="auth-footnote">{unitLabel ? `Convite para a unidade ${unitLabel} no ${condominiumName}.` : `Convite válido para moradores do ${condominiumName}. Informe sua unidade no cadastro.`} Seu pedido será analisado pela administração; o acesso ao condomínio só será liberado após a aprovação.</p>
-      <div className="auth-links"><span>Já tem uma conta?</span><Link href="/login">Entre e abra novamente este convite</Link></div>
+      <SubmitButton pendingText="Enviando cadastro…">Continuar com e-mail</SubmitButton>
+      <p className="auth-footnote">{unitLabel ? `Convite para a unidade ${unitLabel} no ${condominiumName}.` : `Convite válido para moradores do ${condominiumName}. Informe sua unidade no cadastro.`} Confirme o e-mail pelo link no mesmo navegador. Depois a administração analisa o pedido e libera o acesso.</p>
+      <div className="auth-links"><span>Já tem uma conta?</span><Link href="/login">Entre e abra novamente este convite</Link><Link href="/recuperar-senha">Recuperar senha</Link></div>
     </form>
   );
 }

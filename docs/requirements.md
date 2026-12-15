@@ -14,7 +14,7 @@ Uma pessoa pode ter uma conta e participar de vários condomínios; após o logi
 | ID | Requisito |
 | --- | --- |
 | RF-01 | O sistema inicia com o condomínio Graziela Veloso e usa um identificador de condomínio em cada dado operacional. |
-| RF-02 | O cadastro de morador exige um link reutilizável de convite do condomínio e coleta nome, e-mail, senha e unidade. O vínculo começa pendente e o endereço não é verificado por e-mail. |
+| RF-02 | O cadastro de morador exige um link reutilizável de convite do condomínio e coleta nome, e-mail, senha e unidade. O vínculo começa pendente, e a aprovação só é permitida depois de confirmar o endereço por e-mail. |
 | RF-03 | O login usa apenas e-mail e senha; a tela oferece o botão **Esqueci minha senha** para recuperar o acesso. |
 | RF-04 | A administração aprova ou recusa solicitações. Ao aprovar, confere a unidade informada, cria ou reutiliza seu cadastro e atribui o papel autorizado. |
 | RF-05 | O calendário mensal lista reservas por espaço e dia, com motivo e identificação do solicitante. |
@@ -52,7 +52,7 @@ Uma pessoa pode ter uma conta e participar de vários condomínios; após o logi
 ## Critérios de aceite para o lançamento
 
 - Confirmar que rotas públicas de cadastro de administrador global ou local não estão disponíveis; validar convite de primeiro administrador por e-mail e acesso negado com e-mail divergente ou convite expirado.
-- Confirmar cadastro de morador por link reutilizável do condomínio, sem etapa de confirmação do e-mail, com unidade informada e acesso bloqueado enquanto pendente. Testar aprovação, recusa e a criação ou reutilização da unidade. Testar separadamente login, recuperação por e-mail e redefinição da senha.
+- Confirmar cadastro de morador por link reutilizável do condomínio usando caixa de teste. A aprovação é bloqueada antes da confirmação do e-mail, que não libera por si só o acesso; o vínculo continua pendente até a aprovação. Testar recusa e criação ou reutilização da unidade. Testar separadamente login, recuperação por e-mail e redefinição da senha.
 - Confirmar a proteção do painel global, criação e suspensão de condomínios e que a conta global não acessa conteúdo condominial.
 - Criar vínculos de teste em dois condomínios e conferir o seletor após login e o isolamento de dados entre as rotas.
 - Conferir que morador altera somente a própria reserva e que administradores podem moderar, publicar e gerenciar espaços.

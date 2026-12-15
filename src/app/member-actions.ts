@@ -20,6 +20,7 @@ export async function approveMembershipAction(slug: string, _previous: ActionSta
   const { error } = await context.supabase.rpc("approve_membership", {
     p_membership_id: parsed.data.id, p_unit_label: parsed.data.unit, p_role: parsed.data.role,
   });
+  if (error?.code === "PCE01") return { error: "O morador ainda precisa confirmar o e-mail antes de você aprovar este cadastro." };
   if (error) return { error: "Não foi possível aprovar este cadastro. Atualize a página e tente novamente." };
   revalidatePath(`/c/${slug}/admin/membros`);
   revalidatePath(`/c/${slug}`);

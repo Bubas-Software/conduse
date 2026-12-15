@@ -3,9 +3,10 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { ActionState } from "@/lib/types";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, createResidentAuthClient } from "@/lib/supabase/server";
 import { safeRedirectPath } from "@/lib/utils";
-import { authCallbackUrl } from "@/lib/site-url";
+import { authCallbackUrl, siteUrl } from "@/lib/site-url";
+import { beginResidentSignup, residentConfirmationPath } from "@/lib/resident-signup";
 
 const emailSchema = z.string().trim().email("Informe um e-mail válido.").max(254);
 const passwordSchema = z.string().min(8, "A senha precisa ter ao menos 8 caracteres.").max(128);
@@ -76,7 +77,7 @@ export async function signupWithUnitInviteAction(token: string, _previous: Actio
   const validToken = invitationTokenSchema.safeParse(token);
   if (!validToken.success) return { error: "Este link de convite é inválido." };
 
-  const supabase = await createClient();
+  const { supabase, sessionState, applyCookies } = await createResidentAuthClient();
   const { data: invitationData, error: invitationError } = await supabase.rpc("resolve_unit_invitation", { p_token: token });
   const invitation = Array.isArray(invitationData) ? invitationData[0] : invitationData;
   if (invitationError || !invitation?.condominium_slug) return { error: "Este convite expirou ou foi cancelado. Peça um novo link à administração." };
@@ -84,29 +85,29 @@ export async function signupWithUnitInviteAction(token: string, _previous: Actio
   const requestedUnitLabel = fixedUnitLabel ?? parsed.data.unitLabel?.trim() ?? "";
   if (!requestedUnitLabel || requestedUnitLabel.length > 80) return { error: "Informe sua unidade ou apartamento (até 80 caracteres)." };
 
-  const { data: signupResult, error: signupError } = await supabase.functions.invoke("resident-signup", {
-    body: {
-      token,
-      email: parsed.data.email.toLowerCase(),
-      password: parsed.data.password,
-      fullName: parsed.data.fullName,
-      unitLabel: requestedUnitLabel,
-    },
-  });
-  if (signupError) return { error: "Não foi possível enviar o cadastro para análise. Confira o convite e tente novamente." };
-  if (signupResult?.code === "email_registered") {
-    return { error: "Este e-mail já tem uma conta. Entre com ela e abra novamente este convite para solicitar acesso." };
-  }
-  if (signupResult?.ok !== true) return { error: "Não foi possível validar o convite. Peça à administração um novo link." };
-
-  const { error: signInError } = await supabase.auth.signInWithPassword({
+  const result = await beginResidentSignup({
     email: parsed.data.email.toLowerCase(),
     password: parsed.data.password,
+    options: {
+      emailRedirectTo: new URL(residentConfirmationPath, siteUrl()).toString(),
+      data: {
+        full_name: parsed.data.fullName,
+        invitation_token: validToken.data,
+        requested_unit: requestedUnitLabel,
+      },
+    },
+  }, {
+    sessionState,
+    signUp: (credentials) => supabase.auth.signUp(credentials),
+    applyCookies,
   });
-  if (signInError) {
-    return { success: `Seu pedido para a unidade ${requestedUnitLabel} foi enviado à administração de ${invitation.condominium_name}. Entre com seu e-mail e senha para acompanhar a aprovação.` };
+  if (result === "check_email") {
+    return { success: "Se o cadastro precisar de confirmação, você receberá um link. Abra o link no mesmo navegador. Se já tiver conta, entre ou recupere a senha e abra novamente o convite." };
   }
-  redirect(`/acesso-pendente?condominio=${encodeURIComponent(invitation.condominium_slug)}`);
+  if (result === "signed_in") {
+    return { error: "Você já está conectado. Reabra este convite para solicitar acesso com sua conta ou saia dela para fazer outro cadastro." };
+  }
+  return { error: "Não foi possível iniciar o cadastro. Confira seus dados e o convite e tente de novo mais tarde." };
 }
 
 export async function requestMembershipFromUnitInviteAction(token: string, _previous: ActionState, formData: FormData): Promise<ActionState> {
