@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { siteUrl } from "@/lib/site-url";
 import { safeRedirectPath } from "@/lib/utils";
 
 const callbackPayloadSchema = z.object({
@@ -158,7 +159,7 @@ function isAllowedCallbackOrigin(request: NextRequest, origin: string | null) {
     return false;
   }
 
-  if (receivedOrigin.origin === request.nextUrl.origin) return true;
+  if (receivedOrigin.origin === siteUrl()) return true;
 
   // Supabase's local redirect can use 127.0.0.1 while the app is open at localhost.
   // Both names resolve to this machine, but the browser still sends a different Origin.
@@ -178,14 +179,14 @@ export async function GET(request: NextRequest) {
   const authError = request.nextUrl.searchParams.has("error") || request.nextUrl.searchParams.has("error_code");
   const next = safeRedirectPath(request.nextUrl.searchParams.get("next"), "/login?erro=link");
 
-  if (authError) return NextResponse.redirect(new URL("/login?erro=link", request.url));
+  if (authError) return NextResponse.redirect(new URL("/login?erro=link", siteUrl()));
 
   if (code) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (error) return NextResponse.redirect(new URL("/login?erro=link", request.url));
+    if (error) return NextResponse.redirect(new URL("/login?erro=link", siteUrl()));
     const destination = await resolveCallbackDestination(next, supabase);
-    return NextResponse.redirect(new URL(destination, request.url));
+    return NextResponse.redirect(new URL(destination, siteUrl()));
   }
 
   return new NextResponse(callbackHtml(), {

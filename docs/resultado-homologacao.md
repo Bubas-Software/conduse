@@ -56,3 +56,11 @@ Candidato testado: `d78d7b6` (mesmo código desta atualização documental). A c
 | Duas sessões tentam o mesmo espaço/dia | Uma reserva ativa; a outra sessão recebe aviso de conflito |
 
 Não foi usado e-mail pessoal nem enviado e-mail externo. O banco hospedado não foi modificado. Antes de publicar, ainda falta validar o SMTP e os redirects na origem de homologação, além da recuperação de senha, do primeiro convite administrativo e de documentos privados no Storage real. O aplicativo, a migração e a desativação da função legada devem ser liberados juntos.
+
+### Segunda rodada de 15/12 — recuperação, administrador e privacidade
+
+- **Recuperação de senha:** no ambiente isolado, o Auth confirmou o código, mas o callback redirecionava para um host diferente e o navegador não enviava o cookie de sessão. O callback passou a usar a origem oficial de `NEXT_PUBLIC_SITE_URL`. Novo teste no Chromium confirmou a troca, rejeitou a senha antiga e aceitou a nova.
+- **Primeiro administrador de um condomínio:** uma conta de administração da plataforma já provisionada abriu o convite no banco isolado. O código da Edge Function foi executado em um adaptador local; o Supabase Auth enviou ao capturador SMTP. O convidado seguiu o link, definiu a senha e abriu a página administrativa do condomínio correto. O ambiente Edge hospedado e o cadastro inicial do administrador global não foram testados nessa rodada.
+- **Documentos:** teste do PostgreSQL confirmou que o morador viu apenas o arquivo compartilhado com seu condomínio. Visitante e moradores sem permissão não leram os demais. O download real via Storage e a expiração da URL assinada não foram testados.
+- **Ambiente hospedado, só leitura:** o bucket `condominium-files` está privado, com limite de 15 MiB. A Edge Function legada `resident-signup` ainda está ativa e a migração de confirmação ainda não está aplicada no projeto reativado. O código, o banco e a Edge Function precisam ser atualizados em conjunto antes de receber pessoas reais. Nenhuma alteração hospedada foi feita.
+- **Regressão:** 11 testes, lint, tipos e build passaram novamente após a correção do callback.
