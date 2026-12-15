@@ -19,10 +19,10 @@ export const getTenant = cache(async (slug: string): Promise<TenantResult> => {
     supabase.from("condominiums").select("id,name,slug,is_active").eq("slug", slug).maybeSingle(),
   ]);
 
+  if (!user) return { kind: "signed-out" };
   if (!condominium) return { kind: "unknown-condominium" };
   const condo = condominium as Condominium;
   if (!condo.is_active) return { kind: "suspended-condominium", condominium: condo };
-  if (!user) return { kind: "signed-out" };
   const [{ data: membership }, { data: profile }] = await Promise.all([
     supabase.from("memberships")
       .select("id,condominium_id,user_id,requested_unit,role,status,created_at")
@@ -45,7 +45,7 @@ export const getTenant = cache(async (slug: string): Promise<TenantResult> => {
 export async function requireTenant(slug: string): Promise<TenantContext> {
   const result = await getTenant(slug);
   if (result.kind === "signed-out") redirect(`/login?condominio=${encodeURIComponent(slug)}`);
-  if (result.kind === "unknown-condominium") redirect("/login?erro=condominio");
+  if (result.kind === "unknown-condominium") redirect(`/cadastro/${encodeURIComponent(slug)}`);
   if (result.kind === "suspended-condominium") redirect(`/acesso-pendente?condominio=${encodeURIComponent(slug)}&status=pausado`);
   if (result.kind === "no-membership") redirect(`/cadastro/${encodeURIComponent(slug)}`);
   if (result.kind === "pending") redirect(`/acesso-pendente?condominio=${encodeURIComponent(slug)}`);

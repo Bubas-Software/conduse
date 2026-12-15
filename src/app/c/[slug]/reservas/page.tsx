@@ -4,6 +4,7 @@ import { ReservationCalendar } from "@/components/reservation-calendar";
 import { SpaceForm, SpaceToggleForm } from "@/components/reservation-forms";
 import { cancelReservationAction, createReservationAction, createSpaceAction, updateReservationAction, updateSpaceAction, updateSpaceDetailsAction } from "@/app/reservation-actions";
 import { requireTenant } from "@/lib/tenant";
+import { occupiedSlotsWithoutDetails, reservationSlotKey, type OccupiedSlot } from "@/lib/reservation-occupancy";
 import { localMonthRange, monthGridStart, monthLabel, offsetMonth } from "@/lib/utils";
 
 type SpaceRow = { id: string; name: string; is_active: boolean; opens_at: string; closes_at: string; capacity: number; rules: string };
@@ -34,9 +35,10 @@ export default async function ReservationsPage({ params, searchParams }: {
   const nextMonth = offsetMonth(selectedMonth, 1);
   const monthStart = `${selectedMonth}-01`;
   const monthEnd = `${nextMonth}-01`;
-  const [spacesResult, reservationsResult] = await Promise.all([
+  const [spacesResult, reservationsResult, occupancyResult] = await Promise.all([
     supabase.from("reservable_spaces").select("id,name,is_active,opens_at,closes_at,capacity,rules").eq("condominium_id", condominium.id).order("name"),
     supabase.from("reservations").select("id,title,reserved_on,reservable_space_id,created_by").eq("condominium_id", condominium.id).eq("status", "active").gte("reserved_on", monthStart).lt("reserved_on", monthEnd).order("reserved_on"),
+    supabase.rpc("list_reservation_occupancy", { p_condominium_id: condominium.id, p_start: monthStart, p_end: monthEnd }),
   ]);
   const spaces = (spacesResult.data ?? []) as unknown as SpaceRow[];
   const reservations = (reservationsResult.data ?? []) as unknown as ReservationRow[];
@@ -72,6 +74,13 @@ export default async function ReservationsPage({ params, searchParams }: {
     can_manage: membership.role === "admin" || item.created_by === profile.id,
   }));
 
+  const occupancy = (occupancyResult.data ?? []) as OccupiedSlot[];
+  const occupiedEvents = occupiedSlotsWithoutDetails(occupancy, reservations).map((item) => ({
+    id: `occupied:${reservationSlotKey(item)}`, title: "Ocupado", reserved_on: item.reserved_on,
+    reservable_space_id: item.reservable_space_id, space_name: spaceById.get(item.reservable_space_id)?.name ?? "Espaço comum",
+    owner_name: null, unit_label: null, can_manage: false,
+  }));
+
   const firstCell = monthGridStart(date);
   const dayCount = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0)).getUTCDate();
   const leadingDays = (new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1)).getUTCDay() + 6) % 7;
@@ -91,10 +100,10 @@ export default async function ReservationsPage({ params, searchParams }: {
           <div><p className="section-label">Agenda mensal</p><h2 className="month-title">{monthLabel(date)}</h2></div>
           <div className="toolbar-actions"><Link className="icon-button" href={`/c/${slug}/reservas?month=${offsetMonth(selectedMonth, -1)}`} aria-label="Mês anterior"><ArrowLeft size={16} /></Link><Link className="button-secondary" href={`/c/${slug}/reservas`}>Este mês</Link><Link className="icon-button" href={`/c/${slug}/reservas?month=${offsetMonth(selectedMonth, 1)}`} aria-label="Próximo mês"><ArrowRight size={16} /></Link></div>
         </div>
-        {reservationsResult.error ? <p className="form-status" data-kind="error" role="alert">Não foi possível carregar a agenda deste mês. Atualize a página para tentar novamente.</p> : (
+        {reservationsResult.error || occupancyResult.error ? <p className="form-status" data-kind="error" role="alert">Não foi possível carregar a agenda deste mês. Atualize a página para tentar novamente.</p> : (
           <ReservationCalendar
             cells={cells}
-            events={calendarEvents}
+            events={[...calendarEvents, ...occupiedEvents]}
             spaces={spaces}
             today={saoPauloToday()}
             createAction={createReservationAction.bind(null, slug)}
