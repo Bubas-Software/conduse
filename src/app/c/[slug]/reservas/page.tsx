@@ -4,11 +4,11 @@ import { ReservationCalendar } from "@/components/reservation-calendar";
 import { SpaceForm, SpaceToggleForm } from "@/components/reservation-forms";
 import { cancelReservationAction, createReservationAction, createSpaceAction, updateReservationAction, updateSpaceAction, updateSpaceDetailsAction } from "@/app/reservation-actions";
 import { requireTenant } from "@/lib/tenant";
-import { occupiedSlotsWithoutDetails, reservationSlotKey, type OccupiedSlot } from "@/lib/reservation-occupancy";
+import { occupiedSlotsWithoutDetails, reservationDetailsForViewer, reservationSlotKey, type OccupiedSlot } from "@/lib/reservation-occupancy";
 import { localMonthRange, monthGridStart, monthLabel, offsetMonth } from "@/lib/utils";
 
 type SpaceRow = { id: string; name: string; is_active: boolean; opens_at: string; closes_at: string; capacity: number; rules: string };
-type ReservationRow = { id: string; title: string; reserved_on: string; reservable_space_id: string; created_by: string };
+type ReservationRow = OccupiedSlot & { id: string; title: string; condominium_id: string; created_by: string };
 type ProfileRow = { id: string; full_name: string };
 type MembershipRow = { id: string; user_id: string; requested_unit: string };
 type UnitLink = { membership_id: string; unit_id: string };
@@ -29,19 +29,27 @@ export default async function ReservationsPage({ params, searchParams }: {
   searchParams: Promise<{ month?: string }>;
 }) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
-  const { supabase, condominium, profile, membership } = await requireTenant(slug);
+  const { supabase, condominium, user, membership } = await requireTenant(slug);
+  const isAdmin = membership.role === "admin";
   const selectedMonth = /^\d{4}-(0[1-9]|1[0-2])$/.test(query.month ?? "") ? query.month! : new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit" }).format(new Date());
   const { date } = localMonthRange(selectedMonth);
   const nextMonth = offsetMonth(selectedMonth, 1);
   const monthStart = `${selectedMonth}-01`;
   const monthEnd = `${nextMonth}-01`;
+  const detailsQuery = supabase.from("reservations")
+    .select("id,title,reserved_on,reservable_space_id,condominium_id,created_by")
+    .eq("condominium_id", condominium.id).eq("status", "active").gte("reserved_on", monthStart).lt("reserved_on", monthEnd).order("reserved_on");
   const [spacesResult, reservationsResult, occupancyResult] = await Promise.all([
     supabase.from("reservable_spaces").select("id,name,is_active,opens_at,closes_at,capacity,rules").eq("condominium_id", condominium.id).order("name"),
-    supabase.from("reservations").select("id,title,reserved_on,reservable_space_id,created_by").eq("condominium_id", condominium.id).eq("status", "active").gte("reserved_on", monthStart).lt("reserved_on", monthEnd).order("reserved_on"),
+    isAdmin ? detailsQuery : detailsQuery.eq("created_by", user.id),
     supabase.rpc("list_reservation_occupancy", { p_condominium_id: condominium.id, p_start: monthStart, p_end: monthEnd }),
   ]);
   const spaces = (spacesResult.data ?? []) as unknown as SpaceRow[];
-  const reservations = (reservationsResult.data ?? []) as unknown as ReservationRow[];
+  const reservations = reservationDetailsForViewer((reservationsResult.data ?? []) as ReservationRow[], {
+    condominiumId: condominium.id,
+    userId: user.id,
+    isAdmin,
+  });
   const profileIds = [...new Set(reservations.map((item) => item.created_by))];
   const [profilesResult, membershipsResult] = profileIds.length ? await Promise.all([
     supabase.from("profiles").select("id,full_name").in("id", profileIds),
@@ -71,7 +79,7 @@ export default async function ReservationsPage({ params, searchParams }: {
     space_name: spaceById.get(item.reservable_space_id)?.name ?? "Espaço comum",
     owner_name: peopleMap.get(item.created_by) ?? "Morador",
     unit_label: labelsByUser.get(item.created_by) ?? null,
-    can_manage: membership.role === "admin" || item.created_by === profile.id,
+    can_manage: isAdmin || item.created_by === user.id,
   }));
 
   const occupancy = (occupancyResult.data ?? []) as OccupiedSlot[];
