@@ -4,11 +4,18 @@ import { createClient } from "@/lib/supabase/server";
 import { siteUrl } from "@/lib/site-url";
 import { safeRedirectPath } from "@/lib/utils";
 
-const callbackPayloadSchema = z.object({
-  access_token: z.string().min(1).max(8192),
-  refresh_token: z.string().min(1).max(512),
-  next: z.string().max(2048).optional(),
-});
+const callbackPayloadSchema = z.union([
+  z.object({
+    token_hash: z.string().min(1).max(512),
+    type: z.literal("recovery"),
+    next: z.string().max(2048).optional(),
+  }),
+  z.object({
+    access_token: z.string().min(1).max(8192),
+    refresh_token: z.string().min(1).max(512),
+    next: z.string().max(2048).optional(),
+  }),
+]);
 
 function callbackHtml() {
   return `<!doctype html>
@@ -19,44 +26,29 @@ function callbackHtml() {
     <meta name="referrer" content="no-referrer">
     <title>Validando acesso | Conduse</title>
     <style>
-      :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #101411; color: #f2f4ef; }
-      * { box-sizing: border-box; }
-      body { margin: 0; min-height: 100vh; background: #101411; }
-      .layout { display: grid; grid-template-columns: 1.1fr .9fr; min-height: 100vh; }
-      .intro { position: relative; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; padding: clamp(28px, 6vw, 72px); background: #171f1a; border-right: 1px solid #303a32; }
-      .brand { display: inline-flex; align-items: center; gap: 12px; width: fit-content; color: inherit; text-decoration: none; font-size: 15px; font-weight: 750; }
-      .mark { display: grid; width: 35px; height: 35px; place-items: center; border-radius: 11px; background: #c6e89c; color: #101411; font-size: 18px; }
-      .brand small { display: block; margin-top: 4px; color: #819087; font-size: 9px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
-      .message { position: relative; z-index: 1; max-width: 620px; margin-block: 72px; }
-      .eyebrow { color: #c6e89c; font-size: 11px; font-weight: 750; letter-spacing: .16em; text-transform: uppercase; }
-      h1 { margin: 25px 0 18px; font-size: clamp(38px, 5vw, 64px); line-height: 1.06; letter-spacing: -.055em; }
-      .description, .foot, .detail { color: #aab8ae; line-height: 1.65; }
-      .description { max-width: 390px; font-size: 15px; }
-      .foot { position: relative; z-index: 1; max-width: 400px; font-size: 11px; }
-      .intro::after, .intro::before { position: absolute; right: -120px; bottom: -260px; width: 470px; height: 470px; border: 1px solid #28362c; border-radius: 50%; content: ""; }
-      .intro::before { right: -60px; bottom: -200px; width: 350px; height: 350px; }
-      .main { display: grid; place-items: center; padding: 32px; background: #101411; }
-      .card { width: min(100%, 440px); }
-      h2 { margin: 8px 0; font-size: 22px; letter-spacing: -.035em; }
-      .detail { margin: 0; font-size: 14px; }
-      .status { margin-top: 24px; padding: 13px 15px; border: 1px solid #42533c; border-radius: 10px; background: #202b22; color: #d7edc0; font-size: 13px; line-height: 1.5; }
-      .status[hidden], .back[hidden] { display: none; }
-      .back { display: inline-flex; margin-top: 20px; padding: 11px 15px; border: 1px solid #344037; border-radius: 9px; color: #f2f4ef; font-size: 13px; text-decoration: none; }
-      @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } .intro { min-height: 260px; padding: 26px; border-right: 0; border-bottom: 1px solid #303a32; } .message { margin-block: 45px 24px; } h1 { max-width: 540px; font-size: clamp(36px, 11vw, 50px); } .foot { display: none; } .main { min-height: 390px; padding: 40px 24px; } }
+      * { box-sizing:border-box }
+      body { margin:0; color:#16294a; background:#fcfaf5; font:16px/1.55 system-ui,sans-serif }
+      .layout { min-height:100svh; display:grid; place-content:center; padding:24px }
+      .brand { color:inherit; display:flex; gap:10px; align-items:center; font-weight:800; font-size:28px; letter-spacing:-.05em; text-decoration:none; margin-bottom:40px }
+      .brand::before { content:""; background:url(/portal.svg) center/contain no-repeat; width:40px; height:40px }
+      .card { max-width:420px }
+      h2 { font:normal 36px/1.12 Georgia,serif; letter-spacing:-.04em; margin:8px 0 }
+      .eyebrow { color:#244cc5; font-weight:650 }
+      .status,.detail { color:#4a5971 }
+      .continue,.back { background:#244cc5; color:white; border:0; padding:13px 18px; border-radius:10px; font:inherit; cursor:pointer; text-decoration:none }
+      .back:not([hidden]) { display:inline-block }
+      :focus-visible { outline:2px solid #244cc5; outline-offset:3px }
     </style>
   </head>
   <body>
     <main class="layout">
-      <aside class="intro" aria-label="Sobre o Conduse">
-        <a class="brand" href="/"><span class="mark" aria-hidden="true">c</span><span>conduse<small>gestão condominial</small></span></a>
-        <div class="message"><p class="eyebrow">Seu condomínio, em harmonia</p><h1>Viver bem é cuidar do que é de todos.</h1><p class="description">Reservas, comunicados e documentos do seu condomínio em um só lugar, com acesso simples e seguro.</p></div>
-        <p class="foot">Seu acesso está sendo preparado com segurança.</p>
-      </aside>
+      <a class="brand" href="/">conduse</a>
       <section class="main"><div class="card" aria-live="polite">
         <p class="eyebrow">Acesso seguro</p>
         <h2 id="status-title">Validando seu acesso</h2>
         <p class="detail" id="status-description">Aguarde enquanto confirmamos seu e-mail.</p>
         <p class="status" id="status-message" role="status" hidden></p>
+        <button class="continue" id="continue-button" type="button" hidden>Continuar para redefinir senha</button>
         <a class="back" id="login-link" href="/login" hidden>Voltar ao login</a>
       </div></section>
     </main>
@@ -65,49 +57,80 @@ function callbackHtml() {
         var title = document.getElementById("status-title");
         var description = document.getElementById("status-description");
         var status = document.getElementById("status-message");
+        var continueButton = document.getElementById("continue-button");
         var login = document.getElementById("login-link");
         var url = new URL(window.location.href);
         var fragment = new URLSearchParams(url.hash.replace(/^#/, ""));
+        var tokenHash = url.searchParams.get("token_hash");
+        var tokenType = url.searchParams.get("type");
         var accessToken = fragment.get("access_token") || url.searchParams.get("access_token");
         var refreshToken = fragment.get("refresh_token") || url.searchParams.get("refresh_token");
         var callbackError = url.searchParams.get("error") || url.searchParams.get("error_code") || fragment.get("error");
-        var next = url.searchParams.get("next") || "/acesso-pendente";
+        var next = url.searchParams.get("next") || (tokenType === "recovery" ? "/definir-senha" : "/acesso-pendente");
 
-        window.history.replaceState(null, "", url.pathname + url.search);
+        window.history.replaceState(null, "", url.pathname);
 
         function showError(message) {
+          continueButton.hidden = true;
           title.textContent = "Não foi possível validar o link";
-          description.textContent = "Solicite um novo convite ou link de acesso à administração.";
+          description.textContent = "Solicite um novo link de acesso ou de recuperação de senha.";
           status.textContent = message;
           status.hidden = false;
           login.hidden = false;
         }
 
-        if (callbackError || !accessToken || !refreshToken) {
-          showError("Este link expirou ou já foi usado. Solicite um novo convite.");
+        async function submitCallback(payload) {
+          var controller = new AbortController();
+          var timeout = window.setTimeout(function () { controller.abort(); }, 15000);
+          try {
+            var response = await fetch("/auth/callback", {
+              method: "POST",
+              credentials: "same-origin",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+              signal: controller.signal
+            });
+            var result = await response.json();
+            if (!response.ok || typeof result.redirectTo !== "string") throw new Error("invalid_callback");
+            window.location.replace(result.redirectTo);
+          } catch (error) {
+            showError(error && error.name === "AbortError"
+              ? "A confirmação demorou mais que o esperado. Recarregue esta página para tentar novamente."
+              : "Este link expirou ou já foi usado. Solicite um novo link de recuperação.");
+          } finally {
+            window.clearTimeout(timeout);
+          }
+        }
+
+        if (callbackError) {
+          showError("Este link expirou ou já foi usado. Solicite um novo link.");
           return;
         }
 
-        var controller = new AbortController();
-        var timeout = window.setTimeout(function () { controller.abort(); }, 15000);
-        try {
-          var response = await fetch("/auth/callback", {
-            method: "POST",
-            credentials: "same-origin",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ access_token: accessToken, refresh_token: refreshToken, next: next }),
-            signal: controller.signal
-          });
-          var result = await response.json();
-          if (!response.ok || typeof result.redirectTo !== "string") throw new Error("invalid_callback");
-          window.location.replace(result.redirectTo);
-        } catch (error) {
-          showError(error && error.name === "AbortError"
-            ? "A confirmação demorou mais que o esperado. Recarregue esta página para tentar novamente."
-            : "Este link expirou ou já foi usado. Solicite um novo convite.");
-        } finally {
-          window.clearTimeout(timeout);
+        if (tokenHash) {
+          if (tokenType !== "recovery") {
+            showError("Este link não corresponde a uma redefinição de senha.");
+            return;
+          }
+          title.textContent = "Confirme a redefinição de senha";
+          description.textContent = "Continue para abrir a tela de criação da sua nova senha.";
+          status.textContent = "Por segurança, o link só será validado quando você continuar.";
+          status.hidden = false;
+          continueButton.hidden = false;
+          continueButton.addEventListener("click", function () {
+            continueButton.disabled = true;
+            continueButton.textContent = "Validando link…";
+            submitCallback({ token_hash: tokenHash, type: "recovery", next: next });
+          }, { once: true });
+          return;
         }
+
+        if (!accessToken || !refreshToken) {
+          showError("Este link expirou ou já foi usado. Solicite um novo link.");
+          return;
+        }
+
+        await submitCallback({ access_token: accessToken, refresh_token: refreshToken, next: next });
       })();
     </script>
   </body>
@@ -192,7 +215,7 @@ export async function GET(request: NextRequest) {
   return new NextResponse(callbackHtml(), {
     headers: {
       "Cache-Control": "no-store, max-age=0",
-      "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+      "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
       "Content-Type": "text/html; charset=utf-8",
       "Referrer-Policy": "no-referrer",
       "X-Content-Type-Options": "nosniff",
@@ -218,10 +241,12 @@ export async function POST(request: NextRequest) {
 
   try {
     const supabase = await createClient();
-    const { error } = await supabase.auth.setSession({
-      access_token: parsed.data.access_token,
-      refresh_token: parsed.data.refresh_token,
-    });
+    const { error } = "token_hash" in parsed.data
+      ? await supabase.auth.verifyOtp({ token_hash: parsed.data.token_hash, type: parsed.data.type })
+      : await supabase.auth.setSession({
+          access_token: parsed.data.access_token,
+          refresh_token: parsed.data.refresh_token,
+        });
     if (error) return NextResponse.json({ error: "Link expirado ou inválido." }, { status: 401 });
 
     const destination = await resolveCallbackDestination(parsed.data.next ?? "/acesso-pendente", supabase);

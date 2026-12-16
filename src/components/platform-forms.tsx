@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { Building2, X } from "lucide-react";
+import { useActionState, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import type { ActionState } from "@/lib/types";
 import {
@@ -29,11 +30,34 @@ function FormStatus({ state }: { state: ActionState }) {
   return null;
 }
 
-export function CreateCondominiumForm() {
+export function CreateCondominiumDialog() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [formKey, setFormKey] = useState(0);
+  return (
+    <>
+      <button type="button" className="button" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
+        <Building2 size={16} aria-hidden="true" />Novo condomínio
+      </button>
+      <dialog ref={dialog} className="condo-dialog" aria-labelledby="condo-dialog-title"
+        onClose={() => setFormKey(key => key + 1)}>
+        <div className="panel-head">
+          <h2 id="condo-dialog-title">Novo condomínio</h2>
+          <button type="button" className="icon-button" aria-label="Fechar cadastro" onClick={() => dialog.current?.close()}>
+            <X size={20} aria-hidden="true" />
+          </button>
+        </div>
+        <p className="muted">O primeiro administrador receberá um convite por e-mail.</p>
+        <CreateCondominiumForm key={formKey} />
+      </dialog>
+    </>
+  );
+}
+
+function CreateCondominiumForm() {
   const [state, action] = useActionState(createCondominiumAction, {});
   return (
     <form action={action} className="platform-form">
-      <div className="field"><label htmlFor="new-condo-name">Nome do condomínio</label><input id="new-condo-name" name="name" required minLength={2} maxLength={120} placeholder="Ex.: Residencial das Flores" /></div>
+      <div className="field"><label htmlFor="new-condo-name">Nome do condomínio</label><input id="new-condo-name" autoFocus name="name" required minLength={2} maxLength={120} placeholder="Ex.: Residencial das Flores" /></div>
       <div className="field"><label htmlFor="new-condo-slug">Identificador do link</label><input id="new-condo-slug" name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxLength={80} placeholder="residencial-das-flores" /><span className="form-hint">Use letras minúsculas, números e hífens.</span></div>
       <div className="field"><label htmlFor="new-condo-admin-email">E-mail do primeiro administrador</label><input id="new-condo-admin-email" name="admin_email" type="email" autoComplete="email" required maxLength={254} placeholder="admin@condominio.com.br" /></div>
       <FormStatus state={state} />

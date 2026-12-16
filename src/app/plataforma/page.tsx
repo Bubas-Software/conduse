@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { Building2, Clock3, LogOut, ShieldCheck, UsersRound } from "lucide-react";
+import { Building2, Clock3, LogOut, UsersRound } from "lucide-react";
 import { logoutAction } from "@/app/auth-actions";
 import {
   CondominiumStatusForm,
-  CreateCondominiumForm,
+  CreateCondominiumDialog,
   InviteCondominiumAdminForm,
   RevokeAdminInviteForm,
 } from "@/components/platform-forms";
@@ -46,7 +46,7 @@ export default async function PlatformDashboardPage() {
         <main className="main-content" id="conteudo">
           <header className="page-head">
             <div><p className="eyebrow">Painel global</p><h1>Condomínios</h1><p className="muted">Cadastre condomínios e envie por e-mail o convite do primeiro administrador.</p></div>
-            <a className="button" href="#novo-condominio"><Building2 size={16} aria-hidden="true" />Novo condomínio</a>
+            <CreateCondominiumDialog />
           </header>
 
           <section className="stat-grid platform-stat-grid" aria-label="Resumo da plataforma">
@@ -55,16 +55,10 @@ export default async function PlatformDashboardPage() {
             <article className="stat-card"><div className="stat-head"><span>Pedidos em análise</span><span className="stat-icon"><Clock3 size={17} aria-hidden="true" /></span></div><strong className="stat-value">{pendingResidents}</strong><span className="stat-foot">aguardando revisão local</span></article>
           </section>
 
-          <section className="platform-content-grid">
-            <div className="panel platform-create-panel" id="novo-condominio">
-              <div className="panel-head"><div><p className="eyebrow">Onboarding</p><h2>Cadastrar condomínio</h2><p className="muted small">O primeiro administrador recebe um convite por e-mail.</p></div><span className="stat-icon"><ShieldCheck size={17} aria-hidden="true" /></span></div>
-              <CreateCondominiumForm />
-            </div>
-
             <section aria-labelledby="condo-list-title">
               <div className="panel-head"><div><p className="eyebrow">Visão geral</p><h2 id="condo-list-title">Todos os condomínios</h2></div><span className="badge badge-muted">{condominiums.length}</span></div>
               {error && <p className="form-status" data-kind="error" role="alert">Não foi possível carregar a lista agora. Atualize a página para tentar novamente.</p>}
-              {!error && condominiums.length === 0 && <div className="empty-state"><div><span className="empty-icon"><Building2 size={19} aria-hidden="true" /></span><h3>Nenhum condomínio cadastrado</h3><p>Use o formulário para cadastrar o primeiro e indicar seu administrador.</p></div></div>}
+              {!error && condominiums.length === 0 && <div className="empty-state"><div><span className="empty-icon"><Building2 size={19} aria-hidden="true" /></span><h3>Nenhum condomínio cadastrado</h3><p>Clique em “Novo condomínio” para cadastrar o primeiro e convidar o administrador.</p></div></div>}
               {!error && condominiums.length > 0 && <div className="platform-condo-list">
                 {condominiums.map((condominium) => {
                   const invitationIsPending = condominium.first_admin_status === "pendente";
@@ -88,7 +82,6 @@ export default async function PlatformDashboardPage() {
                 })}
               </div>}
             </section>
-          </section>
         </main>
       </div>
     </div>

@@ -174,6 +174,9 @@ export async function forgotPasswordAction(_previous: ActionState, formData: For
   if (!parsed.success) return { error: "Informe um e-mail válido." };
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.toLowerCase(), { redirectTo: authCallbackUrl("/definir-senha") });
+  if (error?.code === "over_email_send_rate_limit") {
+    return { error: "Um link acabou de ser solicitado. Aguarde alguns segundos e use o e-mail mais recente." };
+  }
   if (error) return { error: "Não foi possível solicitar a recuperação. Tente novamente em instantes." };
   return { success: "Se houver uma conta com esse e-mail, enviaremos um link para criar uma nova senha." };
 }

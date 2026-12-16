@@ -17,9 +17,9 @@ const items = [
   { suffix: "/documentos", label: "Documentos", icon: FolderClosed },
 ];
 
-export function AppNavigation({ slug, isAdmin }: { slug: string; isAdmin: boolean }) {
+export function AppNavigation({ slug, isAdmin, basePath }: { slug: string; isAdmin: boolean; basePath?: string }) {
   const pathname = usePathname();
-  const base = `/c/${slug}`;
+  const base = basePath ?? `/c/${slug}`;
   const links = items.map((item) => ({ ...item, href: `${base}${item.suffix}`, active: pathname === `${base}${item.suffix}` }));
   if (isAdmin) links.push({ suffix: "/admin", label: "Administração", icon: Settings2, href: `${base}/admin`, active: pathname.startsWith(`${base}/admin`) });
 
@@ -32,9 +32,10 @@ export function AppNavigation({ slug, isAdmin }: { slug: string; isAdmin: boolea
           </Link>
         ))}
       </nav>
-      <details className="mobile-menu">
+      <details key={pathname} className="mobile-menu">
         <summary aria-label="Abrir navegação"><span aria-hidden="true">☰</span></summary>
         <nav className="mobile-nav-panel" aria-label="Principal">
+          <Link className="nav-link" href="/condominios"><Building2 size={16} />Trocar condomínio</Link>
           <div className="nav-label">Menu</div>
           {links.map(({ href, label, icon: Icon, active }) => (
             <Link key={href} className="nav-link" href={href} aria-current={active ? "page" : undefined}>
