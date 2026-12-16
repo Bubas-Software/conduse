@@ -1,0 +1,38 @@
+/* Varanda · áreas do condomínio */
+.tenant { background:#fcfaf5; }
+.tenant .condo-chip { flex:none; margin-bottom:24px; background:#fcfaf5; }
+.tenant .sidebar-bottom { border-top:1px solid var(--line); padding-top:16px; }
+.tenant .mobile-nav-panel { max-height:calc(100dvh - 84px); overflow:auto; }
+.tenant .page-head { flex-wrap:wrap; }
+.tenant .eyebrow::before { content:""; display:inline-block; width:8px; height:8px; background:#e66a39; border-radius:50%; margin-inline-end:9px; }
+.tenant .varanda-head { position:relative; isolation:isolate; min-height:182px; padding:28px; padding-inline-end:34%; align-items:flex-start; justify-content:center; flex-direction:column; gap:18px; background:#eef3fc; border-radius:22px; overflow:hidden; }
+.varanda-head::after { content:""; position:absolute; inset:0 0 0 auto; width:32%; border-start-start-radius:120px; background:url(/varandas.svg) center 42% / cover; z-index:-1; }
+.tenant .varanda-head h1 { margin:0; font-size:clamp(32px,3.6vw,48px); }
+.tenant .overview { overflow:hidden; }
+.tenant .overview .stat-card { border-radius:0; }
+.tenant .overview .stat-card + .stat-card { border-inline-start:1px solid var(--line); }
+.tenant .stat-value { font:490 32px/1.2 var(--display); font-variant-numeric:tabular-nums; }
+.tenant .panel-head h2, .tenant .reservation-dialog-head h2 { font:490 clamp(22px,2vw,28px)/1.16 var(--display); letter-spacing:-.035em; }
+.tenant .panel-head { flex-wrap:wrap; }
+.tenant .reservation-dialog { background:#fcfaf5; box-shadow:0 18px 60px #16294a26; }
+.tenant .reservation-dialog::backdrop { background:rgb(16 30 54 / 48%); }
+.tenant .calendar-cell.is-today { background:var(--surface-raised); }
+.tenant .quick-link:hover { background:var(--surface-raised); }
+.tenant .quick-link span { font-size:14px; }
+.tenant .quick-link svg { flex:none; }
+.tenant .quick-link svg:last-child { margin-inline-start:auto; }
+.tenant .unit-invitation-panel { margin-bottom:18px; }
+@media(max-width:720px) {
+ .tenant .overview .stat-card + .stat-card { border-inline-start:0; border-block-start:1px solid var(--line); }
+ .tenant .stat-value { font-size:24px; }
+ .tenant .varanda-head { padding:20px; padding-inline-end:32%; }
+ .tenant .varanda-head::after { width:29%; }
+ .tenant .varanda-head .button { white-space:normal; }
+}
+@media(max-width:520px) {
+ .tenant .quick-grid { grid-template-columns:1fr; }
+ .tenant .mobile-role { display:none; }
+ .tenant .varanda-head { padding-inline-end:20px; }
+ .tenant .varanda-head > div:first-child { max-width:74%; }
+ .tenant .varanda-head::after { height:94px; width:22%; border-radius:0 0 0 65px; }
+}

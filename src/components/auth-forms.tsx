@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { ArrowRight, Eye, EyeOff } from "lucide-react";
+import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import type { ActionState } from "@/lib/types";
 import {
@@ -27,14 +28,22 @@ function Status({ state }: { state: ActionState }) {
 }
 
 export function LoginForm({ errorMessage }: { errorMessage?: string }) {
+  const [visible, setVisible] = useState(false);
   const [state, action] = useActionState(loginAction, errorMessage ? { error: errorMessage } : {});
   return (
     <form action={action} className="auth-form">
       <div className="field"><label htmlFor="login-email">E-mail</label><input id="login-email" name="email" type="email" autoComplete="email" required maxLength={254} placeholder="voce@email.com" /></div>
-      <div className="field"><label htmlFor="login-password">Senha</label><input id="login-password" name="password" type="password" autoComplete="current-password" required placeholder="Sua senha" /></div>
+      <div className="field">
+        <div className="password-label"><label htmlFor="login-password">Senha</label><Link href="/recuperar-senha">Esqueci minha senha</Link></div>
+        <div className="password-control">
+          <input id="login-password" name="password" type={visible ? "text" : "password"} autoComplete="current-password" required placeholder="Digite sua senha" />
+          <button type="button" aria-label={visible ? "Ocultar senha" : "Mostrar senha"} onClick={() => setVisible(!visible)}>
+            {visible ? <EyeOff size={19}/> : <Eye size={19}/>}
+          </button>
+        </div>
+      </div>
       <Status state={state} />
-      <SubmitButton pendingText="Entrando…">Entrar na minha conta</SubmitButton>
-      <div className="auth-links"><Link href="/recuperar-senha">Esqueci minha senha</Link></div>
+      <SubmitButton pendingText="Entrando…">Entrar <ArrowRight size={18} aria-hidden="true" /></SubmitButton>
     </form>
   );
 }

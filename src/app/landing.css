@@ -1,0 +1,68 @@
+.landing { background:#fcfaf5; font-size:16px; }
+.landing > * { width:min(1160px,89%); margin-inline:auto; }
+.site-nav, .landing footer, .tour-head, .site-contact { display:flex; align-items:center; justify-content:space-between; gap:24px; flex-wrap:wrap; }
+.site-nav { padding-block:26px; border-bottom:1px solid var(--line); }
+.site-nav .brand { padding:0; gap:8px; }
+.site-nav .brand-name { font-size:30px; }
+.site-nav nav { display:flex; gap:36px; font-size:15px; font-weight:550; }
+.site-nav nav a:hover, .landing footer a:hover { color:var(--accent); text-decoration:underline; }
+.site-login, .landing footer a { display:inline-flex; gap:12px; align-items:center; font-weight:700; }
+.site-login { border:1px solid var(--accent); color:var(--accent); padding:9px 20px; border-radius:10px; }
+.site-login:hover { background:var(--surface-raised); }
+.site-hero { display:grid; grid-template-columns:1fr 46%; align-items:center; gap:5%; padding-block:clamp(42px,5vw,78px); }
+.site-label { display:flex; align-items:center; gap:12px; text-transform:uppercase; letter-spacing:.15em; font-weight:750; font-size:12px; margin-bottom:22px; }
+.site-label::before { content:""; width:28px; height:3px; background:#e66a39; }
+.site-hero h1 { font:480 clamp(50px,6.6vw,88px)/1.01 var(--display); letter-spacing:-.057em; }
+.site-hero em { color:var(--accent); font-style:italic; }
+.site-lead { max-width:435px; color:var(--text-muted); font-size:clamp(17px,1.45vw,20px); margin:24px 0 32px; }
+.landing .button { min-height:54px; font-size:16px; gap:18px; padding-inline:22px; }
+.site-scene { position:relative; background:url(/varandas.svg) center 42% / cover; aspect-ratio: .91; border-radius:50% 50% 22px 22px / 45% 45% 22px 22px; }
+.site-receipt { display:flex; align-items:center; gap:14px; position:absolute; inset-inline-start:-6%; bottom:9%; border-radius:14px; background:white; padding:16px 21px; box-shadow:0 8px 28px #16294a21; font-size:14px; color:var(--text-muted); }
+.site-receipt svg { color:var(--accent); }
+.site-receipt strong { display:block; color:var(--text); font-size:16px; }
+.landing h2 { font:480 clamp(32px,3.6vw,48px)/1.1 var(--display); letter-spacing:-.045em; margin:0; }
+.site-tour, .site-faq { border-top:1px solid var(--line); padding-block:clamp(44px,6vw,80px); }
+.tour-head [role=group] { display:flex; gap:4px; padding:4px; border-radius:12px; background:#ebece9; }
+.tour-head button { cursor:pointer; font-weight:650; font-size:14px; padding:11px 16px; border-radius:9px; }
+.tour-head [aria-pressed=true] { background:var(--accent); color:white; }
+.tour-items { display:grid; grid-template-columns:repeat(3,1fr); gap:5%; margin-top:48px; }
+.tour-items svg { color:var(--accent); }
+.tour-items h3 { margin:18px 0 8px; font-size:21px; }
+.tour-items p, .site-faq p { color:var(--text-muted); margin:0; }
+.site-faq { display:grid; grid-template-columns:40% 1fr; gap:28px; }
+.site-faq details { border-bottom:1px solid var(--line); }
+.site-faq summary { display:flex; justify-content:space-between; gap:16px; align-items:center; padding-block:18px; font-weight:650; cursor:pointer; }
+.site-faq svg { flex:none; color:var(--accent); }
+.site-faq details[open] svg { transform:rotate(45deg); }
+.site-faq p { padding-bottom:22px; }
+.site-contact { background:var(--text); color:white; padding:clamp(22px,4vw,60px); border-radius:22px; }
+.site-contact h2 { flex:1 1 300px; text-wrap:balance; }
+.contact-options { flex:1 1 350px; max-width:420px; min-width:0; border-radius:14px; background:white; overflow:hidden; }
+.contact-options a { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:14px; padding:16px 20px; color:var(--accent); }
+.contact-options a + a { border-top:1px solid var(--line); }
+.contact-options a:hover, .contact-options a:focus-visible { background:var(--surface-raised); outline-offset:-3px; }
+.contact-options span { color:var(--text-muted); font-size:14px; overflow-wrap:anywhere; }
+.contact-options strong { display:block; color:var(--text); font-size:16px; }
+.landing footer { padding-block:34px; font-size:14px; }
+@media(max-width:800px) {
+ .site-nav nav { display:none; }
+ .site-nav { padding-block:18px; }
+ .site-nav .brand-name { font-size:25px; }
+ .site-login { padding:8px 14px; gap:6px; }
+ .site-hero, .site-faq, .tour-items { grid-template-columns:1fr; gap:32px; }
+ .site-hero { text-align:center; }
+ .site-hero h1 { font-size:clamp(38px,12vw,72px); }
+ .site-label { justify-content:center; }
+ .site-lead { margin:20px auto 26px; }
+ .site-scene { width:min(100%,490px); margin:auto; aspect-ratio:1.12; }
+ .site-receipt { inset-inline-start:4%; bottom:5%; padding:10px 12px; font-size:12px; }
+ .site-receipt strong { font-size:14px; }
+ .tour-head button { padding-inline:12px; }
+ .landing .button { font-size:15px; padding-inline:14px; gap:10px; white-space:normal; }
+ .site-contact .contact-options { flex-basis:100%; max-width:none; }
+}
+@media(max-width:440px) {
+ .contact-options a { padding:14px 12px; gap:8px; grid-template-columns:minmax(0,1fr) auto; }
+ .contact-options a svg:first-child { display:none; }
+ .contact-options span { font-size:13px; }
+}
