@@ -4,7 +4,7 @@
 
 ## Escopo recomendado
 
-Um condomínio, um administrador, poucos moradores voluntários e um espaço comum. O teste principal é entrar por convite, aprovar o acesso e fazer uma reserva sem conflito. Não levar documentos, demonstrativos ou anexos reais antes de validar a entrega privada de arquivos. Se os módulos ficarem fora do piloto, restringir também as ações, rotas e acesso aos dados, não só o menu.
+Um condomínio, um administrador, poucos moradores voluntários e um espaço comum. O piloto mantém os módulos configurados (comunicados, prestação de contas, atas, votações, documentos e anexos) e suas permissões. Validar os fluxos com dados fictícios antes de usar documentos ou anexos reais.
 
 | Critério | Evidência e estado | Próximo passo |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ Um condomínio, um administrador, poucos moradores voluntários e um espaço com
 | Recuperação de senha e convite do primeiro administrador local | Passaram no navegador com e-mail capturado; função de envio executada por adaptador local | Confirmar entrega, origem e configuração da função hospedada |
 | Administrador global inicial | Convite controlado para endereço em lista privada, sem cadastro público; navegador confirmou fluxo completo | Provisionar na origem certa somente após homologação e confirmação do responsável |
 | Reservar, editar, cancelar e evitar duplicidade | Passaram no navegador; disputa deixou uma única reserva ativa | Smoke em homologação com dados fictícios |
-| Privacidade da agenda e do diretório | Banco limita o cadastro/listagem aos vínculos da conta; calendário e painel mostram só ocupação de terceiros | Confirmar no candidato hospedado com usuários de dois condomínios |
+| Privacidade da agenda e do diretório | A agenda mostra detalhes somente ao autor e à administração do condomínio. Aos outros moradores, mostra apenas espaço e dia ocupados. O resumo do painel mostra ocupação sem identificar quem reservou. | Confirmar na mesma data com autor, outro morador e administração local; checar que um segundo condomínio não recebe os dados. Conferir que a contagem do painel não se limita aos três itens da prévia. |
 | Documentos | Políticas do banco passaram e bucket hospedado está privado; download e expiração não foram homologados | Testar por papel, troca de visibilidade, expiração e negação fora do condomínio |
 | Liberação coordenada | Ainda não confirmada. Edge legada ativa e migrações novas não aplicadas no projeto reativado | Ensaiar em projeto separado e manter a função antiga desativada antes de abrir cadastro |
 | Operação | Sem origem HTTPS estável, restauração testada e monitoramento comprovado | Preparar origem dedicada, backup/restore, alertas de erro e contato de suporte |
