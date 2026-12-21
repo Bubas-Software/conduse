@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FileText, LockKeyhole, Paperclip, Plus } from "lucide-react";
 import { ContentForm } from "@/components/content-form";
+import { FinancialSummary } from "@/components/financial-summary";
 import { saveContentAction } from "@/app/content-actions";
 import { CONTENT_MODULES, isContentKind } from "@/lib/content";
 import { requireTenant } from "@/lib/tenant";
@@ -59,6 +60,7 @@ export default async function ContentModulePage({ params, searchParams }: PagePr
   return (
     <>
       <div className="page-head"><div><p className="eyebrow">{config.eyebrow} · {condominium.name}</p><h1>{config.title}</h1><p className="muted">{config.description}</p></div>{isAdmin && <div className="toolbar-actions"><a className="button" href="#nova-publicacao"><Plus size={15} /> Nova publicação</a></div>}</div>
+      {kind === "contas" && <FinancialSummary supabase={supabase} condominium={condominium} />}
       {isAdmin && <section className="form-card" id="nova-publicacao"><div className="panel-head"><div><p className="section-label">Área administrativa</p><h2>Nova publicação</h2></div></div><ContentForm kind={kind} action={action} condominiumId={condominium.id} /></section>}
       <section style={{ marginBlockStart: isAdmin ? 24 : 0 }}>
         <div className="panel-head"><div><p className="section-label">Arquivo do condomínio</p><h2>{isAdmin ? "Publicações" : "Disponível para consulta"}</h2></div><span className="badge badge-muted">{totalCount}</span></div>
