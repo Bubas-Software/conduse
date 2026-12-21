@@ -1,6 +1,8 @@
 export function formatDate(value: string | Date, options?: Intl.DateTimeFormatOptions) {
   const granular = options && ["weekday", "era", "year", "month", "day"].some((key) => key in options);
-  return new Intl.DateTimeFormat("pt-BR", { dateStyle: granular ? undefined : "medium", timeZone: "America/Sao_Paulo", ...options }).format(new Date(value));
+  // A calendar date has no time zone. Keep its day when formatting it in Brazil.
+  const dateOnly = typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+  return new Intl.DateTimeFormat("pt-BR", { dateStyle: granular ? undefined : "medium", timeZone: dateOnly ? "UTC" : "America/Sao_Paulo", ...options }).format(new Date(value));
 }
 
 export function formatTime(value: string | Date) {

@@ -22,6 +22,22 @@
 .tenant .quick-link svg { flex:none; }
 .tenant .quick-link svg:last-child { margin-inline-start:auto; }
 .tenant .unit-invitation-panel { margin-bottom:18px; }
+.financial-summary { margin-block-end:28px; }
+.financial-summary .stat-grid { margin-block-end:10px; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.financial-summary .stat-card { min-height:0; background:white; }
+.financial-summary .stat-card:last-child { grid-column:auto; }
+.financial-summary [data-tone="cash"] { background:#eef3fc; border-color:#d6e2fa; }
+.financial-summary [data-tone="cash"] .stat-icon { background:white; }
+.financial-summary [data-tone="income"] .stat-icon { background:#e5f6ee; color:#14754d; }
+.financial-summary [data-tone="expenses"] .stat-icon { background:#fff0e9; color:#b54219; }
+.tenant .financial-summary .stat-value { margin-block-start:8px; font-size:clamp(22px,2.2vw,32px); overflow-wrap:anywhere; }
+@media(max-width:800px) {
+ .financial-summary .stat-grid { grid-template-columns:1fr; }
+ .financial-summary .stat-card { display:grid; grid-template-columns:1fr auto; align-items:center; gap:3px 10px; }
+ .financial-summary .stat-head { flex-direction:row-reverse; justify-content:flex-end; }
+ .financial-summary .stat-foot { margin:0; }
+ .tenant .financial-summary .stat-value { grid-area:1/2/3/3; margin:0; max-width:44vw; text-align:right; }
+}
 @media(max-width:720px) {
  .tenant .overview .stat-card + .stat-card { border-inline-start:0; border-block-start:1px solid var(--line); }
  .tenant .stat-value { font-size:24px; }
