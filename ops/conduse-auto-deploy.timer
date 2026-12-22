@@ -1,0 +1,10 @@
+[Unit]
+Description=Check for a new Conduse release every five minutes
+
+[Timer]
+OnCalendar=*:0/5
+Persistent=true
+Unit=conduse-auto-deploy.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,12 @@
+[Unit]
+Description=Deploy Conduse from main after successful CI
+After=docker.service network-online.target
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/docker/conduse-hml
+ExecStart=/usr/bin/python3 /docker/conduse-hml/deploy-auto.py
+TimeoutStartSec=25min
+UMask=0077
